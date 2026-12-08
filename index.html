@@ -72,7 +72,8 @@ header.profile { text-align:center;margin:0 auto clamp(7px,1.5svh,14px);padding-
       transform:rotate(-23deg);pointer-events:none;
       background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);
     }
-.mark span{font-size:23px;font-weight:760;letter-spacing:-2px}
+.mark span { position:relative;z-index:1;font-size:25px;font-weight:760;letter-spacing:-2.5px;
+      text-shadow:0 1px 12px rgba(220,239,255,.38); }
 h1 { margin:0;font-size:clamp(25px,6.8vw,33px);font-weight:680;letter-spacing:-1.2px;text-shadow:0 2px 18px rgba(0,0,0,.35); }
 .role{margin:7px 0 0;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.92)}
 .specialty{max-width:410px;margin:5px auto 0;font-size:9px;line-height:1.55;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -133,12 +134,12 @@ footer{text-align:center;margin:18px auto 0;padding-top:12px;border-top:1px soli
 <body>
 <div class="camera-bg" aria-hidden="true"><video id="camera" autoplay muted playsinline></video><div class="camera-tint"></div></div><div class="ambient" aria-hidden="true"></div>
 <main>
-    <header class="profile">
-      <div class="mark" aria-label="Baby Huey monogram"><span>BH.</span></div>
-      <h1>Baby Huey Project</h1>
-      <p class="role">Hybrid Creative Artist</p>
-      <p class="specialty">DI Artist · Motion Graphic Artist · Visual Effect Artist · AI Artist</p>
-    </header>
+<header class="profile">
+  <div class="mark"><span>BH.</span></div>
+  <h1>Baby Huey Project</h1>
+  <p class="role">Hybrid Creative Artist</p>
+  <p class="specialty">DI Artist · Motion Graphic Artist · Visual Effect Artist · AI Artist</p>
+</header>
 <section class="intro">
   <div class="eyebrow">Client project submission</div>
   <h2>Project <span style="color:#c9def1">Estimator</span></h2>
