@@ -350,7 +350,7 @@ function renderEstimate(service,level,e){
   '<tr><td>Rush fee</td><td>'+rupiah(e.rushFee)+'</td></tr>'+ 
   '<tr><td>ESTIMATED PROJECT TOTAL</td><td>'+rupiah(e.grandTotal)+'</td></tr>';
 }
-const SHEETS_WEB_APP_URL='https://script.google.com/macros/s/AKfycby6ksOoPnmD8cgGe4iRMeYoK0_GH7_FebSjOiR9IyKWk5gm4wrzyrU7GxvXZKhIfCa6gg/exec';
+const SHEETS_WEB_APP_URL='https://script.google.com/macros/s/AKfycbxnQ1edbKw2YJ3p2-PJ_cb8-VPVE2PViuTDVYCkkjTP3-ynIpUS6WxmBal-4SynQZCxBA/exec';
 function fileToPayload(file,label=''){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:label?(label+' - '+file.name):file.name,mimeType:file.type||'application/octet-stream',data:String(reader.result).split(',')[1]||''});reader.onerror=reject;reader.readAsDataURL(file);});}
 async function sendToSpreadsheet(payload){
  if(!SHEETS_WEB_APP_URL){$('sheetStatus').textContent='Spreadsheet sync is not active. Add the Apps Script Web App URL in the HTML configuration.';return false;}
