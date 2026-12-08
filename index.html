@@ -10,15 +10,70 @@
 :root{color-scheme:dark;--white:#fff;--muted:rgba(255,255,255,.73);--line:rgba(225,239,255,.25)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%}
 body{min-height:100vh;min-height:100dvh;padding:18px 12px 30px;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;background:#25272a;overflow-x:hidden}
-.camera-bg{position:fixed;inset:0;z-index:-3;background:radial-gradient(ellipse at 18% 20%,rgba(207,196,180,.28),transparent 35%),radial-gradient(ellipse at 82% 76%,rgba(123,139,151,.24),transparent 38%),linear-gradient(135deg,#41403d,#25282b 55%,#171a1d)}
+.camera-bg{position:fixed;inset:0;z-index:-3;overflow:hidden;background:radial-gradient(ellipse at 18% 20%,rgba(207,196,180,.28),transparent 35%),radial-gradient(ellipse at 82% 76%,rgba(123,139,151,.24),transparent 38%),linear-gradient(135deg,#41403d,#25282b 55%,#171a1d)}
+#camera{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;filter:blur(1.5px) saturate(.72) brightness(.68);transform:scale(1.035);transition:opacity .9s ease}
+body.camera-on #camera{opacity:1}
+.camera-tint{position:absolute;inset:0;background:linear-gradient(135deg,rgba(17,20,23,.28),rgba(20,23,26,.10) 48%,rgba(12,15,18,.34)),radial-gradient(ellipse at 50% 42%,transparent 20%,rgba(0,0,0,.22) 100%)}
+.camera-status{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;max-width:calc(100vw - 30px);padding:9px 14px;border-radius:14px;text-align:center;color:rgba(255,255,255,.92);font-size:11px;line-height:1.4;background:rgba(24,26,28,.34);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity .3s}
+.camera-status.show{opacity:1}
 .ambient{position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(235,232,222,.12),transparent 48%);filter:blur(48px);animation:ambient 14s ease-in-out infinite alternate}
 @keyframes ambient{to{transform:translate(3%,-2%) scale(1.08)}}
-main{width:min(100%,560px);margin:0 auto;padding:22px 20px 18px;position:relative;border:1px solid rgba(222,239,255,.25);border-radius:30px;background:radial-gradient(ellipse 85% 42% at 8% 0%,rgba(198,226,250,.13),transparent 72%),radial-gradient(ellipse 70% 55% at 100% 100%,rgba(110,157,199,.075),transparent 72%),linear-gradient(145deg,rgba(111,139,164,.16),rgba(28,39,51,.19) 48%,rgba(8,15,23,.25));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.29),inset 1px 0 0 rgba(255,255,255,.10),inset -1px 0 0 rgba(205,229,249,.07),0 24px 70px rgba(0,0,0,.22);backdrop-filter:blur(30px) saturate(165%) contrast(105%);-webkit-backdrop-filter:blur(30px) saturate(165%) contrast(105%)}
+main {
+      width:min(100%,490px);height:auto;max-height:none;min-height:0;
+      margin:0 auto;
+      padding:clamp(14px,2svh,20px) 20px 16px;
+      display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+      position:relative;
+      border:1px solid rgba(222,239,255,.25);border-radius:30px;
+      background:
+        radial-gradient(ellipse 85% 42% at 8% 0%,rgba(198,226,250,.13),transparent 72%),
+        radial-gradient(ellipse 70% 55% at 100% 100%,rgba(110,157,199,.075),transparent 72%),
+        linear-gradient(145deg,rgba(111,139,164,.16),rgba(28,39,51,.19) 48%,rgba(8,15,23,.25));
+      box-shadow:
+        inset 0 1.5px 0 rgba(255,255,255,.29),
+        inset 1px 0 0 rgba(255,255,255,.10),
+        inset -1px 0 0 rgba(205,229,249,.07),
+        inset 0 -1px 0 rgba(0,0,0,.25),
+        0 24px 70px rgba(0,0,0,.22),
+        0 1px 3px rgba(225,241,255,.08);
+      backdrop-filter:blur(30px) saturate(165%) contrast(105%);
+      -webkit-backdrop-filter:blur(30px) saturate(165%) contrast(105%);
+    }
 main:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 130px 58px at 0 0,rgba(255,255,255,.16),transparent 78%),radial-gradient(ellipse 130px 58px at 100% 0,rgba(207,232,252,.13),transparent 78%),linear-gradient(155deg,rgba(255,255,255,.055),transparent 42%,rgba(0,0,0,.10))}
-header{text-align:center;margin:0 auto 20px}
-.mark{width:58px;height:58px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid rgba(225,241,255,.48);border-radius:19px;background:linear-gradient(145deg,rgba(178,211,240,.19),rgba(52,77,101,.09) 52%,rgba(5,13,22,.24));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.46),0 12px 34px rgba(0,0,0,.25);backdrop-filter:blur(26px) saturate(180%)}
+header.profile { text-align:center;margin:0 auto clamp(7px,1.5svh,14px);padding-top:clamp(5px,1.2svh,10px);flex:0 0 auto; }
+.mark {
+      width:clamp(50px,8svh,70px);height:clamp(50px,8svh,70px);
+      margin:0 auto clamp(7px,1.5svh,13px);
+      display:grid;place-items:center;border:1px solid rgba(225,241,255,.48);
+      border-radius:22px;position:relative;isolation:isolate;overflow:hidden;
+      background:
+        radial-gradient(ellipse 90% 65% at 12% 0%,rgba(232,245,255,.22),transparent 75%),
+        linear-gradient(145deg,rgba(178,211,240,.19),rgba(52,77,101,.09) 52%,rgba(5,13,22,.24));
+      box-shadow:
+        inset 0 1.5px 0 rgba(255,255,255,.46),
+        inset 1px 0 0 rgba(255,255,255,.14),
+        inset 0 -1px 0 rgba(0,0,0,.28),
+        0 12px 34px rgba(0,0,0,.25),
+        0 0 14px rgba(183,218,248,.08);
+      backdrop-filter:blur(26px) saturate(180%) contrast(108%);
+      -webkit-backdrop-filter:blur(26px) saturate(180%) contrast(108%);
+    }
+
+.mark::before {
+      content:"";position:absolute;inset:1px;z-index:-1;border-radius:21px;pointer-events:none;
+      background:
+        radial-gradient(ellipse 35px 23px at 0% 0%,rgba(255,255,255,.30),transparent 78%),
+        radial-gradient(ellipse 35px 23px at 100% 0%,rgba(211,236,255,.21),transparent 78%),
+        radial-gradient(ellipse 35px 23px at 0% 100%,rgba(172,211,246,.12),transparent 78%),
+        linear-gradient(180deg,rgba(255,255,255,.10),transparent 42%,rgba(0,0,0,.10));
+    }
+.mark::after {
+      content:"";position:absolute;left:-40%;top:-48%;width:175%;height:70%;
+      transform:rotate(-23deg);pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);
+    }
 .mark span{font-size:23px;font-weight:760;letter-spacing:-2px}
-h1{margin:0;font-size:clamp(25px,6.8vw,32px);font-weight:680;letter-spacing:-1.2px}
+h1 { margin:0;font-size:clamp(25px,6.8vw,33px);font-weight:680;letter-spacing:-1.2px;text-shadow:0 2px 18px rgba(0,0,0,.35); }
 .role{margin:7px 0 0;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.92)}
 .specialty{max-width:410px;margin:5px auto 0;font-size:9px;line-height:1.55;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .intro{margin:20px 2px 17px;text-align:center}
@@ -76,9 +131,9 @@ footer{text-align:center;margin:18px auto 0;padding-top:12px;border-top:1px soli
 </style>
 </head>
 <body>
-<div class="camera-bg" aria-hidden="true"></div><div class="ambient" aria-hidden="true"></div>
+<div class="camera-bg" aria-hidden="true"><video id="camera" autoplay muted playsinline></video><div class="camera-tint"></div></div><div class="ambient" aria-hidden="true"></div>
 <main>
-<header>
+<header class="profile">
   <div class="mark"><span>BH.</span></div>
   <h1>Baby Huey Project</h1>
   <p class="role">Hybrid Creative Artist</p>
@@ -368,5 +423,41 @@ $('projectForm').addEventListener('submit',async e=>{
 $('send').addEventListener('click',()=>window.open('https://wa.me/6281214508218?text='+encodeURIComponent(brief),'_blank','noopener'));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(brief);$('copy').textContent='Copied ✓'}catch(e){alert('Copy unavailable. Please select and copy the brief manually.')}});
 $('projectForm').addEventListener('reset',()=>setTimeout(()=>{$('result').classList.remove('show');toggleFields()},0));
+</script>
+<div class="camera-status" id="cameraStatus" role="status" aria-live="polite"></div>
+<script>
+(() => {
+ const video=document.getElementById('camera');
+ const status=document.getElementById('cameraStatus');
+ let stream=null;
+ function showStatus(message){
+   status.textContent=message;
+   status.classList.add('show');
+   window.setTimeout(()=>status.classList.remove('show'),4800);
+ }
+ async function requestCameraOnce(){
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+     showStatus('Camera is unavailable in this browser. Graphite background remains active.');
+     return;
+   }
+   try{
+     stream=await navigator.mediaDevices.getUserMedia({
+       video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},
+       audio:false
+     });
+     video.srcObject=stream;
+     await video.play();
+     document.body.classList.add('camera-on');
+     showStatus('Camera is active.');
+   }catch(error){
+     let message='Camera access was not granted. Graphite background remains active.';
+     if(error&&error.name==='NotFoundError') message='No camera was found. Graphite background remains active.';
+     else if(error&&error.name==='NotAllowedError') message='Camera permission was denied. You can change it in your browser site settings.';
+     showStatus(message);
+   }
+ }
+ window.addEventListener('load',()=>window.setTimeout(requestCameraOnce,450));
+ window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(track=>track.stop());});
+})();
 </script>
 </body></html>
