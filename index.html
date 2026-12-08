@@ -294,7 +294,7 @@ function renderEstimate(service,level,e){
   '<tr><td>Rush fee</td><td>'+rupiah(e.rushFee)+'</td></tr>'+ 
   '<tr><td>ESTIMATED PROJECT TOTAL</td><td>'+rupiah(e.grandTotal)+'</td></tr>';
 }
-const SHEETS_WEB_APP_URL=''; // Paste the deployed Google Apps Script Web App URL here to enable automatic spreadsheet logging.
+const SHEETS_WEB_APP_URL='https://script.google.com/macros/s/AKfycby6ksOoPnmD8cgGe4iRMeYoK0_GH7_FebSjOiR9IyKWk5gm4wrzyrU7GxvXZKhIfCa6gg/exec';
 function fileToPayload(file,label=''){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:label?(label+' - '+file.name):file.name,mimeType:file.type||'application/octet-stream',data:String(reader.result).split(',')[1]||''});reader.onerror=reject;reader.readAsDataURL(file);});}
 async function sendToSpreadsheet(payload){
  if(!SHEETS_WEB_APP_URL){$('sheetStatus').textContent='Spreadsheet sync is not active. Add the Apps Script Web App URL in the HTML configuration.';return false;}
@@ -365,7 +365,7 @@ $('projectForm').addEventListener('submit',async e=>{
  await sendToSpreadsheet(sheetPayload);
  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'nearest'});
 });
-$('send').addEventListener('click',()=>window.open('https://wa.me/628561369113?text='+encodeURIComponent(brief),'_blank','noopener'));
+$('send').addEventListener('click',()=>window.open('https://wa.me/6281214508218?text='+encodeURIComponent(brief),'_blank','noopener'));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(brief);$('copy').textContent='Copied ✓'}catch(e){alert('Copy unavailable. Please select and copy the brief manually.')}});
 $('projectForm').addEventListener('reset',()=>setTimeout(()=>{$('result').classList.remove('show');toggleFields()},0));
 </script>
