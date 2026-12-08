@@ -99,6 +99,17 @@ input[type=file]{padding:9px;font-size:10px}.upload-note{font-size:9px;color:rgb
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 button,.back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:10px 15px;border:1px solid rgba(225,239,255,.34);border-radius:13px;color:#fff;text-decoration:none;font-size:11px;font-weight:650;cursor:pointer;background:linear-gradient(155deg,rgba(218,237,255,.16),rgba(29,43,58,.08) 42%,rgba(5,11,19,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.16);backdrop-filter:blur(20px);transition:transform .2s,border-color .2s}
 button.primary{background:linear-gradient(145deg,rgba(203,226,247,.28),rgba(89,126,158,.18));border-color:rgba(225,239,255,.5)}
+button:disabled{opacity:.78;cursor:wait;transform:none!important}
+.loading-spinner{width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:none;animation:loadingSpin .7s linear infinite}
+button.is-loading .loading-spinner{display:inline-block}
+@keyframes loadingSpin{to{transform:rotate(360deg)}}
+#estimateLoading{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(5,10,16,.48);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#estimateLoading.show{display:flex}
+.loading-card{width:min(100%,300px);padding:24px 20px;border:1px solid rgba(225,239,255,.28);border-radius:20px;text-align:center;background:linear-gradient(145deg,rgba(75,95,114,.72),rgba(12,20,29,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 55px rgba(0,0,0,.35)}
+.loading-large-spinner{width:30px;height:30px;margin:0 auto 14px;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:loadingSpin .75s linear infinite}
+.loading-title{font-size:14px;font-weight:700;letter-spacing:.01em}
+.loading-copy{margin-top:7px;font-size:11px;line-height:1.5;color:rgba(255,255,255,.72)}
+
 button:hover,.back:hover{transform:translateY(-1px);border-color:rgba(229,243,255,.65)}
 .result{display:none;margin-top:14px;padding:14px;border:1px solid rgba(225,239,255,.35);border-radius:15px;background:rgba(7,14,22,.38)}
 .result.show{display:block}.result h3{font-size:13px;margin:0 0 5px}.result p{font-size:10px;color:var(--muted);margin:0 0 10px}
@@ -132,6 +143,13 @@ footer{text-align:center;margin:18px auto 0;padding-top:12px;border-top:1px soli
 </style>
 </head>
 <body>
+<div id="estimateLoading" role="status" aria-live="polite" aria-hidden="true">
+  <div class="loading-card">
+    <div class="loading-large-spinner" aria-hidden="true"></div>
+    <div class="loading-title">Calculating your estimate...</div>
+    <div class="loading-copy">Please wait while we prepare your project brief.</div>
+  </div>
+</div>
 <div class="camera-bg" aria-hidden="true"><video id="camera" autoplay muted playsinline></video><div class="camera-tint"></div></div><div class="ambient" aria-hidden="true"></div>
 <main>
 <header class="profile">
@@ -193,7 +211,7 @@ footer{text-align:center;margin:18px auto 0;padding-top:12px;border-top:1px soli
   </div>
 </section>
 <div class="actions">
-  <button class="primary" type="submit">Prepare project brief <span aria-hidden="true">↗</span></button>
+  <button class="primary" id="prepareBtn" type="submit"><span id="prepareLabel">Prepare project brief</span><span class="loading-spinner" aria-hidden="true"></span><span id="prepareArrow" aria-hidden="true">↗</span></button>
   <a class="back" href="/">Back to homepage</a>
 </div>
 <div class="result" id="result" aria-live="polite">
@@ -362,6 +380,8 @@ async function sendToSpreadsheet(payload){
 }
 $('projectForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ const prepareBtn=$('prepareBtn');
+ if(prepareBtn.disabled)return;
  const service=$('service').value;
  const ref=service==='Motion Graphics'?$('gfxLink').value.trim():'';
  const files=service==='Motion Graphics'?[...$('frameIn').files,...$('frameOut').files]:[...$('shotUploads').querySelectorAll('input[type=file]')].flatMap(input=>[...input.files]);
@@ -373,6 +393,13 @@ $('projectForm').addEventListener('submit',async e=>{
    const missing=shotInputs.filter(input=>!input.files.length).map(input=>input.dataset.shot);
    if(missing.length){alert('Please upload a screenshot for every shot. Missing files for shots: '+missing.join(', '));return}
  }
+ prepareBtn.disabled=true;
+ $('estimateLoading').classList.add('show');
+ $('estimateLoading').setAttribute('aria-hidden','false');
+ prepareBtn.classList.add('is-loading');
+ $('prepareLabel').textContent='Calculating...';
+ $('prepareArrow').style.display='none';
+ try{
  const level=document.querySelector('input[name="level"]:checked')?.value||'Intermediate';
  const detailed=calculateDetailedEstimate(service,level);
  renderEstimate(service,level,detailed);
@@ -416,10 +443,23 @@ $('projectForm').addEventListener('submit',async e=>{
  ].filter(Boolean).join('\n');
  $('summary').textContent=brief;
  $('sheetStatus').textContent='Preparing submission...';
- const uploadedFiles=service==='Motion Graphics'?await Promise.all(files.map(fileToPayload)):await Promise.all(shotInputs.map(input=>fileToPayload(input.files[0],'Shot '+String(input.dataset.shot).padStart(2,'0'))));
- const sheetPayload={submissionId,client:$('client').value.trim(),contact:$('contact').value.trim(),service,reference:ref,duration:motion?Number($('duration').value):'',shotCount:motion?'':Number($('shots').value),resolution:$('resolution').value,deadline:$('deadline').value,clientComplexity:level,notes:$('notes').value.trim(),frameIn:$('frameIn').files[0]?.name||'',frameOut:$('frameOut').files[0]?.name||'',files:uploadedFiles,estimatedHours:detailed.hoursTotal,estimatedDays:detailed.days,productionCost:detailed.productionTotal,operationalCost:detailed.opsTotal,resolutionRate:detailed.resolutionRate,resolutionFee:detailed.resolutionFee,extraRevisionRounds:detailed.extraRounds,revisionCost:detailed.revisionExtra,rushRate:detailed.rushRate,rushFee:detailed.rushFee,estimatedTotal:detailed.grandTotal,productionRows:detailed.rows.map(r=>({name:r.name,hours:r.hours,cost:r.cost})),operationalRows:detailed.ops.map(r=>({name:r.name,cost:r.cost})),includedRevisionRounds:includedRevisionRounds,submissionBrief:brief};
+ const uploadedFiles=await Promise.all(shotInputs.map(input=>fileToPayload(input.files[0],'Shot '+String(input.dataset.shot).padStart(2,'0'))));
+ const frameInFile=motion&&$('frameIn').files[0]?await fileToPayload($('frameIn').files[0]):null;
+ const frameOutFile=motion&&$('frameOut').files[0]?await fileToPayload($('frameOut').files[0]):null;
+ const sheetPayload={submissionId,client:$('client').value.trim(),contact:$('contact').value.trim(),service,reference:ref,duration:motion?Number($('duration').value):'',shotCount:motion?'':Number($('shots').value),resolution:$('resolution').value,deadline:$('deadline').value,clientComplexity:level,notes:$('notes').value.trim(),frameIn:$('frameIn').files[0]?.name||'',frameOut:$('frameOut').files[0]?.name||'',frameInFile,frameOutFile,files:uploadedFiles,estimatedHours:detailed.hoursTotal,estimatedDays:detailed.days,productionCost:detailed.productionTotal,operationalCost:detailed.opsTotal,resolutionRate:detailed.resolutionRate,resolutionFee:detailed.resolutionFee,extraRevisionRounds:detailed.extraRounds,revisionCost:detailed.revisionExtra,rushRate:detailed.rushRate,rushFee:detailed.rushFee,estimatedTotal:detailed.grandTotal,productionRows:detailed.rows.map(r=>({name:r.name,hours:r.hours,cost:r.cost})),operationalRows:detailed.ops.map(r=>({name:r.name,cost:r.cost})),includedRevisionRounds:includedRevisionRounds,submissionBrief:brief};
  await sendToSpreadsheet(sheetPayload);
  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(err){
+   $('sheetStatus').textContent='Could not complete the estimate submission. Please try again.';
+   console.error(err);
+ }finally{
+   prepareBtn.disabled=false;
+   $('estimateLoading').classList.remove('show');
+   $('estimateLoading').setAttribute('aria-hidden','true');
+   prepareBtn.classList.remove('is-loading');
+   $('prepareLabel').textContent='Prepare project brief';
+   $('prepareArrow').style.display='';
+ }
 });
 $('send').addEventListener('click',()=>window.open('https://wa.me/6281214508218?text='+encodeURIComponent(brief),'_blank','noopener'));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(brief);$('copy').textContent='Copied ✓'}catch(e){alert('Copy unavailable. Please select and copy the brief manually.')}});
